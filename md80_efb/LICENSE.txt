@@ -1,0 +1,16 @@
+MD-80 EFB
+Copyright (c) 2026 Thorbjoern Schoenbeck
+
+You may use, copy, change and share this software free of charge, under these conditions:
+1. No commercial use. You may not sell it or include it in anything that is sold.
+2. Keep this file and the credits in README.txt with every copy, and say so if you changed something.
+
+The software is provided "as is", without warranty of any kind. The author is not liable for any
+claim or damage arising from its use. It is for flight simulation only and must never be used for
+real flights.
+
+These parts have their own terms:
+- V-speed, Vref and retraction speed table: from the Rotate MD-80 Pilot Handbook, copyright The Rotate
+  Team, used with permission for non-commercial distribution with credit to the source.
+- runways.js: data from OurAirports, public domain.
+- fonts/B612: copyright The B612 Project Authors, SIL Open Font License 1.1, see fonts/B612-OFL.txt.

@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>MD-80 EFB</title>
+<style>
+:root{--ft:"IBM Plex Sans",system-ui,sans-serif;--fh:Sanchez,Georgia,serif;--nav:#1a154c;--navink:#fff;--navmut:#cfcccb;--btn:#f57f22;--btnink:#1a154c;--edge:#9d9695;--rwy:#5a5554;--rwyink:#fff;--short:#d50057;--bg:#100d2e;--pan:#1a154c;--ink:#fff;--mut:#cfcccb;--line:#5a5554;--fld:#0b0922;--or:#f57f22;--bad:#ff6fa3;--ok:#5cc4d0;--match:#46c46e;--bar:#006975;color-scheme:dark}
+:root[data-theme=light]{--bg:#fff;--pan:#f1f0ef;--ink:#1a154c;--mut:#5a5554;--line:#cfcccb;--fld:#fff;--bad:#d50057;--ok:#006975;--match:#1b7f3f;color-scheme:light}
+*{box-sizing:border-box;min-width:0}html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 var(--ft);display:flex;flex-direction:column;overflow-x:clip}
+h2,b,strong,th{font-family:var(--fh);font-weight:400}h2{font-size:18px;margin:0 0 8px;line-height:1.2}
+small,.mut{color:var(--mut);font-size:13px}p{margin:0 0 8px}
+button,input,select{font:15px var(--ft);color:var(--ink);background:var(--fld);border:1px solid var(--edge);border-radius:4px;height:36px;padding:0 8px;width:100%}
+button{cursor:pointer}button.go{background:var(--btn);border-color:var(--btn);color:var(--btnink);font-weight:600}button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid var(--or);outline-offset:1px}
+nav{display:flex;background:var(--nav);color:var(--navink);align-items:stretch;flex:none}
+nav button{width:auto;height:38px;border:0;border-bottom:4px solid transparent;border-radius:0;background:none;color:var(--navmut);padding:0 11px}
+nav button[aria-selected=true]{color:var(--navink);border-color:var(--or)}
+#sim{margin-left:auto;align-self:center;font-size:13px;padding:0 6px;color:var(--navmut);white-space:nowrap}
+main{flex:1;overflow:auto;padding:7px 12px 5px}main>section{display:none;max-width:1180px;margin:auto}main>section.on{display:grid}
+.two{grid-template-columns:276px minmax(0,1fr);gap:16px}
+.in{display:grid;grid-template-columns:1fr 1fr;gap:6px 8px;align-content:start}.in label{font-size:13px;color:var(--mut);line-height:1.25}.w{grid-column:1/-1}
+.msg{color:var(--bad);border:2px solid var(--bad);border-radius:4px;padding:6px 10px;margin:0 0 8px}.msg:empty{display:none}
+.big{display:grid;grid-template-columns:repeat(3,auto) minmax(0,1.5fr);gap:0 18px;border-top:4px solid var(--or);padding-top:6px;align-items:end}
+.big b{display:block;font-size:50px;line-height:1}.big .fx b{font-size:28px;line-height:1.15}
+.bar{display:grid;grid-template-columns:190px minmax(0,1fr) 72px;gap:10px;align-items:center;font-size:14px;margin-top:5px}.bar span:last-child{text-align:right}
+.tr{height:16px;background:var(--pan);border-right:3px solid var(--ink)}.tr i{display:block;height:100%;background:var(--bar)}.tr.x i{background:var(--short)}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;margin:8px 0 6px}th,td{text-align:right;padding:4px 6px;border-bottom:1px solid var(--line);white-space:nowrap}th:first-child,td:first-child{text-align:left}
+tr.on td{background:var(--pan);font-weight:600}td.no{color:var(--bad)}tbody tr[data-f]{cursor:pointer}
+.rw{position:relative;height:84px;margin:10px 0 2px;font-size:13px}.rw>div{position:absolute;top:20px;height:36px;left:0;background:var(--rwy);border:2px solid var(--rwyink);outline:1px solid var(--rwy)}
+.rw>div::before{content:"";position:absolute;left:44px;right:6px;top:15px;border-top:2px dashed var(--rwyink)}.rw em{position:absolute;left:6px;top:4px;font:16px/24px var(--fh);color:var(--rwyink)}
+.rw i{position:absolute;top:16px;width:3px;height:44px;background:var(--or)}.rw i.s{background:var(--bad);width:4px}.rw span{position:absolute;white-space:nowrap}.rw .t{top:-2px}.rw .u{top:61px}
+.scroll{overflow-x:auto}ol{margin:0;padding-left:20px}li{margin-bottom:5px}
+.card{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.card div{background:var(--pan);border-radius:4px;padding:7px 10px}.card b{display:block;font-size:30px;line-height:1.1}
+.wt{display:grid;grid-template-columns:52px minmax(0,1fr) 52px;gap:10px;align-items:center;text-align:center;margin-bottom:10px}.wt b{font-size:30px}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:18px}.steps td{white-space:normal;text-align:left;vertical-align:top}.steps td:first-child{white-space:nowrap;font-family:var(--fh)}
+#kp{position:fixed;right:12px;bottom:12px;width:230px;background:var(--pan);border:1px solid var(--edge);border-radius:6px;padding:8px;display:none;grid-template-columns:repeat(3,1fr);gap:6px;z-index:9}#kp.on{display:grid}#kp.abc{width:430px;grid-template-columns:repeat(9,1fr)}#kp button{height:40px;padding:0;font-size:17px}#kp .w{font-size:13px;color:var(--mut)}
+#to button,#to input,#to select,#arr{height:33px}.pr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}#ref{width:44px;height:33px;font-size:19px;padding:0}#to .in{gap:4px 8px}#to .in label{line-height:1.2}#to .in small{line-height:1.25}
+#to .big{padding-top:3px;line-height:1.2}#to .rw{height:78px;margin:6px 0 0}#to table{margin:3px 0 4px}#to th,#to td{padding:1px 6px}#to #tmt{font-size:12px;line-height:1.3;margin:0}
+#to .msg{padding:3px 8px;margin-bottom:5px;font-size:13px;line-height:1.3}#fmc svg{width:17px;height:17px;vertical-align:-3px;margin-left:4px}#to p,#set{font-size:13px;line-height:1.35;margin:0 0 3px}
+#pr,#ab{font-size:13px;line-height:1.3}#ab h2{font-size:16px;margin:0 0 4px}#ab p{margin:0 0 7px;font-size:14px}#ab table{margin:0 0 12px;font-size:14px}#ab td{padding:4px 6px}#pr label{display:flex;gap:10px;align-items:center;font-size:13px;color:var(--mut);margin-bottom:5px}#pr select{width:130px;height:30px;font-size:14px}#pr h2{font-size:16px;margin:0 0 2px}#pr table{margin:0 0 4px}#pr td{padding:2px 6px}
+#dv{grid-template-columns:330px minmax(0,1fr);gap:18px;align-items:start}#dv h2{font-size:16px;margin:0 0 4px}#dv .msg{grid-column:1/-1;margin:0;padding:4px 10px;font-size:14px}#dv p{font-size:13px;line-height:1.35;margin:0 0 6px}#dv .mt{font-size:12px}.bad{color:var(--bad)}
+.ah{display:flex;gap:12px;align-items:center;margin-bottom:6px}.ah b{font-size:32px;line-height:1.1}.ah small{display:block;line-height:1.3}.wp{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:9px}.wp span{background:var(--pan);border-radius:3px;padding:2px 8px;font-size:17px}.wp .aw{background:none;color:var(--mut);padding:2px 1px}
+.db{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:7px}#dn table{margin:0 0 6px;font-size:14px}#dn td,#dn th{padding:7px 5px}#dn td{cursor:pointer}#dn small{font-size:12px}
+#gd{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:start}#gd h2{font-size:16px;margin:0 0 6px}#gd .tl{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}#gd .tl button{height:58px;text-align:left;line-height:1.25;padding:0 12px}#gd .tl small{display:block}#gd .tl .isok{border-left:6px solid var(--ok);padding-left:7px}#gd .tl .bad{color:var(--bad)}#gd .msg{grid-column:1/-1;margin:0;padding:4px 10px;font-size:14px}#gd .bar{grid-template-columns:86px minmax(0,1fr) 84px;margin:0 0 6px}#gd .bar .tr{border:0}#sl{margin-bottom:10px;font-size:14px}
+@media(max-width:700px){.two,#gd,#dv{grid-template-columns:minmax(0,1fr)}.card{grid-template-columns:1fr 1fr}.big{grid-template-columns:repeat(3,1fr)}.big .fx{grid-column:1/-1;margin-top:6px}.bar{grid-template-columns:130px minmax(0,1fr) 66px}nav{flex-wrap:wrap}nav button{padding:0 9px}table{font-size:13px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<link rel="stylesheet" href="theme.css"></head><body>
+<nav role="tablist">
+<button role="tab" data-t="to">Takeoff</button><button role="tab" data-t="ld">Landing</button><button role="tab" data-t="dv">Divert</button><button role="tab" data-t="sp">Speeds</button><button role="tab" data-t="pr">Procedures</button><button role="tab" data-t="gd">Ground</button><button role="tab" data-t="ab">About</button>
+<span id="sim">No sim data</span><button id="day" aria-label="Switch day or night colours">Day</button></nav>
+<main>
+<section id="to" class="two">
+<div class="in">
+<button id="get" class="go w">Get aircraft data</button>
+<label>Airport<input id="ap" maxlength="4" data-k="abc"></label><label>Runway<select id="rw"></select></label>
+<label>Length (m)<input id="len" data-k></label><label>Weight (kg)<input id="wt" data-k></label>
+<label>Wind from (° true)<input id="wd" data-k></label><label>Wind (kt)<input id="ws" data-k></label>
+<label>OAT (°C)<input id="oat" data-k></label><label>QNH (hPa)<input id="qnh" data-k></label>
+<label>Surface<select id="wet"><option value="0">Dry<option value="1">Wet</select></label>
+<label>Flaps<select id="flap"><option value="0">Auto<option value="L">Aircraft<option value="4">4°<option value="5">5°<option value="6">6°<option value="7">7°<option value="8">8°<option value="9">9°<option value="10">10°<option value="11">11°<option value="12">12°<option value="13">13°<option value="15">15°<option value="16">16°<option value="17">17°<option value="18">18°<option value="19">19°<option value="20">20°<option value="21">21°<option value="22">22°<option value="23">23°<option value="24">24°</select></label>
+<label>Obstacle height (ft)<input id="obh" data-k placeholder="none"></label><label>From rwy end (m)<input id="obd" data-k></label>
+<small class="w" id="rwi"></small>
+</div>
+<div><p class="msg" id="m1"></p><div class="big" id="big"></div><div id="bars"></div>
+<div class="scroll"><table><thead><tr><th>Flaps<th>V1<th>VR<th>V2<th>Flex<th>Needed<th>Climb<th>Max kg</thead><tbody id="tb"></tbody></table></div>
+<p id="fmc"></p><p id="set"></p><p id="tmt" class="mut"></p></div>
+</section>
+<section id="ld" class="two">
+<div class="in">
+<div class="w pr"><button id="arr" class="go">Get arrival data</button><button id="ref" aria-label="Fetch the latest SimBrief plan">↻</button></div>
+<label>Airport<input id="lap" maxlength="4" data-k="abc"></label><label>Runway<select id="lrw"></select></label>
+<label>Landing dist. (m)<input id="lda" data-k></label><label>Weight (kg)<input id="lw" data-k></label>
+<label>Wind from (° true)<input id="lwd" data-k></label><label>Wind (kt)<input id="lws" data-k></label>
+<label>Gust (kt)<input id="lg" data-k placeholder="none"></label><label>Surface<select id="lwet"><option value="0">Dry<option value="1">Wet</select></label>
+<small class="w" id="lri"></small></div>
+<div><p class="msg" id="m2"></p><div class="card" id="lc" style="grid-template-columns:repeat(2,minmax(0,1fr))"></div><div id="lb" style="margin:12px 0"></div><p id="ga"></p>
+<p id="lmt" class="mut"></p></div>
+</section>
+<section id="sp"><div class="wt"><button id="wm" aria-label="One tonne less">−</button><div><b id="wv"></b> <small id="wn"></small></div><button id="wp" aria-label="One tonne more">+</button></div><div class="card" id="cd"></div>
+<p class="mut" style="margin-top:10px">Small figures are limit speeds.</p></section>
+<section id="pr"><label>Thrust reduction / acceleration height (ft)<select id="nadp"><option>1500/3000<option>1500/1500<option>1000/1000</select></label><div class="steps" id="ps"></div>
+<small>For simulation only.</small></section>
+<section id="dv"><p class="msg" id="m4"></p><div id="da"></div><div id="dn"></div></section>
+<section id="gd"><p class="msg" id="m3"></p><div><h2>Stand</h2><div class="tl" id="g1"></div><h2>Pushback</h2><div class="tl" id="g2"></div></div>
+<div id="gs"><h2>SimLoadManager</h2><div id="sl"></div><div class="tl" id="g3"></div></div></section>
+<section id="ab"><div class="steps">
+<div><h2>MD-80 EFB 1.0</h2><p>Takeoff and landing performance, diversion and ground operations for the Rotate MD-80 in X-Plane 12. By Thorbjoern Schoenbeck (tristan2202 on X-Plane.org), December 2026.</p>
+<p><strong>For simulation only.</strong> Not affiliated with or endorsed by Rotate, Boeing or SimBrief. Free, and not for commercial use.</p>
+<h2>How the numbers are made</h2>
+<p>V-speeds, Vref and retraction speeds come from Rotate's table. V1 and VR are corrected to match the FMC. Minimum speeds with slats or flaps are Vref for that setting plus 10 kt.</p>
+<p>Climb limits and flex are read from DC-9 Super 80 climb charts and scaled to the JT8D-219. Runway distances are estimates. Landing assumes maximum braking without reverse, with the 60% dispatch margin and 15% more when wet.</p>
+<p>Not covered: standing water, snow, tyre speed and brake energy.</p></div>
+<div><h2>Thanks to</h2>
+<table><tbody><tr><td>Rotate<td>MD-80 Pilot Handbook, the source of the speed table, used with permission</tr><tr><td>Graeme<td>MD-80 Speed Cards by Reflected Reality Simulations, the inspiration for the Speeds and Procedures pages</tr><tr><td>Jorge Olmos<td>Manager and Setup Sheet for the Rotate MD-80, the inspiration for the Landing page</tr><tr><td>OurAirports<td>Runway data, public domain</tr><tr><td>B612<td>Typeface, SIL Open Font License 1.1</tr></tbody></table>
+<h2>Works with</h2><p>AviTab, AviTab Browser and FlyWithLua NG+. Optional: SimBrief Hub, SimLoadManager, openSAM and BetterPushback.</p></div>
+</div></section>
+</main>
+<div id="kp"></div>
+<script src="runways.js"></script>
+<script>
+{
+// ---- Rotate Pilot Handbook p.3: tonnes, then V1,VR,V2 for flaps 4/11/15/24, then Vref 0RET,0EXT,11,15,28,40
+const VT=[[44,116,125,135,106,114,124,105,112,123,102,115,125,191,147,127,124,117,113],
+[45,118,127,137,108,115,125,107,114,124,103,116,126,193,149,128,125,118,114],
+[46,120,128,138,109,117,127,108,115,126,105,117,127,195,150,130,127,120,115],
+[47,121,130,140,111,118,128,110,117,127,106,118,127,197,152,131,128,121,117],
+[48,123,132,141,113,120,130,112,118,128,108,119,128,200,154,133,130,123,119],
+[49,125,133,143,114,121,131,113,120,130,109,120,129,202,155,134,131,124,120],
+[50,127,135,144,116,123,132,115,121,131,111,121,130,204,157,136,133,126,122],
+[51,129,137,146,118,124,134,117,123,132,112,122,131,206,159,137,134,127,123],
+[52,131,138,147,119,126,135,118,124,134,114,123,132,208,161,139,136,129,124],
+[53,132,140,149,121,127,137,120,126,135,115,124,132,210,162,140,137,130,126],
+[54,134,142,150,123,129,138,122,127,136,117,125,133,212,164,142,139,132,127],
+[55,136,143,152,124,130,139,123,129,138,118,126,134,214,166,143,140,133,129],
+[56,138,145,153,126,132,141,125,130,139,120,126,135,217,167,145,142,135,130],
+[57,140,146,155,127,133,142,126,132,141,121,127,136,219,169,146,143,136,132],
+[58,142,148,156,129,135,143,128,133,142,123,128,137,221,171,148,145,138,133],
+[59,143,150,158,131,136,145,130,135,143,124,129,137,223,172,149,146,139,135],
+[60,145,151,159,132,138,146,131,136,145,126,130,138,225,174,151,148,141,136],
+[61,147,153,161,134,139,148,133,138,146,127,131,139,227,176,152,149,142,137],
+[62,149,155,162,136,141,149,135,139,147,129,132,140,229,178,154,151,144,139],
+[63,151,156,164,137,142,150,136,141,149,130,133,141,231,179,155,152,145,140],
+[64,153,158,165,139,144,152,138,142,150,132,134,142,234,181,157,154,147,142],
+[65,154,160,167,141,145,153,140,144,151,133,135,142,236,183,158,155,148,143],
+[66,156,161,168,142,147,155,141,145,153,135,136,143,238,184,160,157,150,145],
+[67,158,163,170,144,148,156,143,147,154,136,137,144,240,186,161,158,151,146]];
+const FL=[4,11,15,24], LB=2.20462, G=9.80665, S=112.3, KT=.514444, FT=.3048;
+const SLAT=[[80,148],[85,152],[90,157],[95,161],[100,165],[105,169],[110,173],[115,177],[120,181],[125,184],[130,188],[135,192],[140,195],[145,199],[150,202],[155,205],[160,208]];
+const MM=[[80,184],[85,189],[90,194],[95,200],[100,205],[105,210],[110,215],[115,220],[120,225],[125,229],[130,234],[135,238],[140,243],[145,247],[150,251]];
+const lerp=(T,x,c=1)=>{let i=0;while(i<T.length-2&&x>T[i+1][0])i++;const a=T[i],b=T[i+1];return a[c]+(b[c]-a[c])*(x-a[0])/(b[0]-a[0])};
+// Basic handbook speeds. Dialed flap positions are interpolated between the 4, 11, 15 and 24 columns.
+const vs=(t,f)=>{f=Math.max(4,Math.min(24,f));let i=0;while(i<2&&f>FL[i+1])i++;const u=(f-FL[i])/(FL[i+1]-FL[i]),g=c=>lerp(VT,t,c)*(1-u)+lerp(VT,t,c+3)*u,c=1+3*i;return[g(c),g(c+1),g(c+2)]};
+// Correction added to V1 and VR. +3/+2 kt fits logged FMC speeds and the airline manual's Houston example; growth with
+// density altitude is set by its Mexico City example (+9/+5 kt).
+const corr=(pa,oat)=>{const x=Math.max(0,(pa+118.8*(oat-(15-1.98*pa/1000)))/1000-1);return[3+.68*x,2+.34*x]};
+const vc=(t,f,k)=>{const v=vs(t,f);const r=Math.min(v[2],v[1]+(k?k[1]:0));return[Math.min(r,v[0]+(k?k[0]:0)),r,v[2]]};
+// ---- Climb: digitised from DC-9 Super 80 FCOM Vol V, 2-20-20 p15 and 2-20-30 p7 (JT8D-217A, one engine out, T.O.+ART, packs off).
+// Reference gross gradient % by pressure altitude (rows, ft). Columns: flat value, kink degC, value at 30, 40, 50 degC.
+const GR=[[0,9.74,28.9,9.68,8.51,7.33],[1000,9.35,29.3,9.25,7.96,6.74],[2000,8.97,26.8,8.70,7.39,6.21],[3000,8.61,24.6,8.07,6.84,5.68],[4000,8.22,21.9,7.52,6.38,5.24],[5000,7.88,18.2,6.97,5.87,4.81],[6000,7.29,17.8,6.42,5.28,4.24],[7000,6.72,17.8,5.87,4.73,3.60],[8000,6.18,17.8,5.36,4.18,3.00],[8500,5.92,17.8,5.07,4.00,2.90]];
+const row=(r,T)=>T<=r[2]?r[1]:T<=30?r[1]+(r[3]-r[1])*(T-r[2])/(30-r[2]):T<=40?r[3]+(r[4]-r[3])*(T-30)/10:r[4]+(r[5]-r[4])*(T-40)/10;
+function gref(pa,T){pa=Math.max(-1000,Math.min(8500,pa));let i=0;while(i<GR.length-2&&pa>GR[i+1][0])i++;const a=GR[i],b=GR[i+1];return row(a,T)+(row(b,T)-row(a,T))*(pa-a[0])/(b[0]-a[0])}
+const PACKS=.26;                                      // packs on, fitted to the Mexico City climb limit in the airline manual
+const ENG={219:[21000,21700],217:[20000,20850]};      // lbf: normal (ART armed) and maximum, FAA TCDS A6WE
+function climb(c){                                    // gross second-segment gradient %, flaps 4 to 24
+  const k=x=>c.t*LB/x,tf=ENG[c.eng||219][1]/20850,r=gref(c.pa,c.T);
+  if(c.f<14)return(r+8)*tf/k(100)-8-(.048*c.f+.004*c.f*c.f)-PACKS;
+  const s=(r+8.8)*tf/k(89.1)-8.8-PACKS;return s-(1.28-.06*Math.max(0,Math.min(8,s)))*(c.f-15)/9}
+// ---- Runway: physics estimate. K fits it to published examples.
+const K=/*K*/1.05;
+const delta=pa=>Math.pow(1-6.8756e-6*pa,5.2559);
+const ratio=(pa,T)=>(gref(pa,T)+8)/17.74;             // thrust lapse taken from the climb chart
+function thrust(rate,pa,T,v){const M=v/Math.sqrt(401.9*(T+273.15));return rate*4.44822*.97*ratio(pa,T)*(1-.6*M+.4*M*M)}
+// c: t(onnes) f pa T(actual or assumed) hw(kt, + head) slope(% up) wet flex eng ob{h,d} (ft above and beyond runway end) len
+function perf(c){
+  const W=c.t*1000*G,m=c.t*1000,rho=1.225*delta(c.pa)*288.15/(c.T+273.15),tas=v=>v*KT*Math.sqrt(1.225/rho);
+  const [v1,vr,v2]=vc(c.t,c.f,c.k).map(tas),[nr,mx]=ENG[c.eng||219],grad=climb(c);
+  const w=(c.hw>0?.5*c.hw:1.5*c.hw)*KT,sl=(c.slope||0)/100;                   // 50% head, 150% tail
+  const Te=v=>thrust(mx,c.pa,c.T,v),Tn=v=>c.flex?Te(v):thrust(nr,c.pa,c.T,v); // ART off uses the maximum rating
+  const q=v=>.5*rho*v*v*S,CLg=.35,CDg=.065+.0012*c.f,dv=.5;
+  const run=(a,b,F,dcd)=>{let s=0;for(let v=a;v<b;v+=dv){const u=Math.min(dv,b-v),x=v+u/2,
+    acc=(F(x)-q(x)*(CDg+dcd)-.018*Math.max(0,W-q(x)*CLg)-W*sl)/m;if(acc<.05)return 1e9;s+=(x-w)*u/acc}return s};
+  const start=Math.max(0,w),oei=grad/100,vm=(vr+v2)/2-w,all=run(start,v1,v=>2*Tn(v),0);
+  const cont=all+run(v1,Math.max(v1,vr),Te,.018)+vm*3.5+35*FT/Math.max(.005,oei+.012);
+  const g2=2*Tn(v2)/W-(Te(v2)/W-oei)*.9,ae=1.15*(all+run(v1,Math.max(v1,vr),v=>2*Tn(v),0)+vm*3+35*FT/Math.max(.02,g2));
+  const muB=c.wet?.2:.36;let stop=all+(v1-w)*3;
+  for(let v=v1;v>Math.max(0,w);v-=dv){const x=v-dv/2,a=(q(x)*(CDg+.09)+muB*Math.max(0,W-q(x)*.05)+W*sl)/m;stop+=(x-w)*dv/a}
+  const d=[cont,stop,ae].map(x=>x*K/FT);
+  // Net path about 0.65 points below gross, read from the obstacle charts; the path starts 35 ft up at the end of the continue distance.
+  const clr=c.ob&&c.len?(c.ob.d+c.len-d[0])*(grad-.65)/100-c.ob.h:null;
+  const x1=all*K/FT,xr=(all+run(v1,Math.max(v1,vr),v=>2*Tn(v),0))*K/FT;
+  return{x1,xr,cont:d[0],stop:d[1],ae:d[2],need:Math.max(...d),grad,clr}}
+const ok=(c,len)=>{const p=perf({...c,len});return p.need<=len&&p.grad>=2.4&&(p.clr===null||p.clr>=0)};
+// Highest assumed temperature: at most 25% thrust reduction, and no hotter than ISA+35 or 50 degC, about where the climb charts end
+function flex(c,len){let best=null;const flat=ratio(c.pa,-40);let T0=-40;while(T0<30&&ratio(c.pa,T0+1)>=flat-1e-9)T0++;
+  for(let T=Math.max(Math.ceil(c.T),T0)+1;T<=Math.min(50,Math.floor(50-1.98*c.pa/1000));T++){if(ratio(c.pa,T)<.75*flat)break;if(ok({...c,T,flex:true},len))best=T;else if(best!==null)break}return best}
+function limit(c,len,which){let a=44,b=67.8;const g=t=>{const p=perf({...c,t,len});return(which=='climb'||p.need<=len)&&(which=='field'||p.grad>=2.4)&&(which!='both'||p.clr===null||p.clr>=0)};
+  if(g(b))return b;if(!g(a))return null;for(let i=0;i<22;i++){const m=(a+b)/2;g(m)?a=m:b=m}return a}
+
+// ---- Landing: own estimate. 50 ft at Vref, 3 degree path and flare, 2 s to brakes and spoilers, then maximum braking without
+// reverse, in standard temperature. Divided by 0.6 for the dispatch margin; wet adds 15%. Same braking friction as the takeoff stop.
+function landing(c){ // t, f(28|40), pa, hw, slope(% up), wet -> required length ft
+  const vref=lerp(VT,c.t,c.f==28?17:18),T=15-1.98*c.pa/1000,rho=1.225*delta(c.pa)*288.15/(T+273.15),k=KT*Math.sqrt(1.225/rho),W=c.t*1000*G,m=c.t*1000;
+  const w=(c.hw>0?.5*c.hw:1.5*c.hw)*KT,sl=(c.slope||0)/100,v0=vref*k,vt=.96*v0;
+  let s=50*FT/Math.tan(3*Math.PI/180)*(v0-w)/v0+(vt-w)*2;
+  for(let v=vt;v>Math.max(0,w);v-=.5){const x=v-.25,q=.5*rho*x*x*S,a=(q*(c.f==28?.20:.24)+.36*Math.max(0,W-q*.05)+W*sl)/m;s+=(x-w)*.5/a}
+  return s/FT/.6*(c.wet?1.15:1)}
+// ---- Retraction and manoeuvring speeds, all from the handbook table: flaps in at V2+5 (up to 13 deg) or V2+15,
+// slats in and clean minimum from its transition table, other minimums as its Vref for that setting + 10 kt.
+const flapIn=(t,f)=>vs(t,f)[2]+(f<14?5:15),slatIn=t=>lerp(SLAT,t*LB),clean=t=>lerp(MM,t*LB),minV=(t,s)=>lerp(VT,t,{0:14,11:15,15:16,28:17}[s])+10;
+
+const $=i=>document.getElementById(i),F2M=.3048,fmt=x=>Math.round(x).toLocaleString('en-US'),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const DB=typeof APT=='undefined'?[]:APT;
+const IDS=['ap','rw','len','wt','wd','ws','oat','qnh','wet','flap','obh','obd','lap','lrw','lda','lw','lwd','lws','lg','lwet','nadp'];
+const DEF={ap:'EHAM',rw:'36L',wt:'57000',wd:'320',ws:'12',oat:'8',qnh:'1012',wet:'0',flap:'0',obh:'',obd:'',lap:'EDDN',lrw:'28',lw:'52000',lwd:'250',lws:'10',lg:'',lwet:'0',nadp:'1500/3000'};
+const KEY='md80-efb-1';let st={};try{st=JSON.parse(localStorage.getItem(KEY))||{}}catch{}
+let sim=null,seen=0,tab=st.tab||'to',card=null,day=st.day||'';
+const raw=i=>$(i).value.trim().replace(',','.').replace('−','-'),num=i=>raw(i)===''?NaN:Number(raw(i));
+const state=()=>({...Object.fromEntries(IDS.map(i=>[i,$(i).value])),tab,day,usedPlan,done:want?st.done||'':((location.search.match(/fetch=(\d+)/)||[])[1]||'')});
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(state()))}catch{}};
+const apt=k=>DB.find(a=>a[0]==k.trim().toUpperCase());
+// Both directions of every runway: name, length, true heading, slope, landing distance
+const dirs=a=>a[5].flatMap(([l,h,L,q,s,dl,dh])=>[{n:l,L,q,s,ld:L-dl},{n:h,L,q:(q+180)%360,s:-s,ld:L-dh}]).sort((x,y)=>x.n<y.n?-1:1);
+function fill(ai,ri,li,ld,keep){const a=apt($(ai).value),R=a?dirs(a):[];const o=keep||$(ri).value;
+  $(ri).innerHTML=R.map(r=>`<option>${esc(r.n)}</option>`).join('')||'<option>–</option>';
+  if(R.some(r=>r.n==o))$(ri).value=o;pick(ai,ri,li,ld)}
+function rwy(ai,ri){const a=apt($(ai).value);return{a,r:a&&dirs(a).find(r=>r.n==$(ri).value)}}
+function pick(ai,ri,li,ld){const{r}=rwy(ai,ri);if(r)$(li).value=Math.round((ld?r.ld:r.L)*F2M)}
+const hw=(r,d,s)=>num(s)*Math.cos((num(d)-r.q)*Math.PI/180),xw=(r,d,s)=>Math.abs(num(s)*Math.sin((num(d)-r.q)*Math.PI/180));
+const info=(a,r,w,x)=>r?`${esc(a[1])}, ${a[4]} ft. ${w>=0?'Headwind':'Tailwind'} ${Math.abs(w).toFixed(0)} kt, crosswind ${x.toFixed(0)} kt.`:'';
+const chk=(L)=>{const b=L.filter(([i,n,a,z])=>!(num(i)>=a&&num(i)<=z));return b.length?'Check '+b.map(([,n,a,z])=>`${n} (${fmt(a)} to ${fmt(z)})`).join(', ')+'.':''};
+const bars=L=>L.map(([n,x,len])=>`<div class="bar"><span>${n}</span><div class="tr ${x>len?'x':''}" style="width:${len/Math.max(len,x)*100}%"><i style="width:${Math.min(100,x/len*100)}%"></i></div><span>${fmt(x*F2M)} m</span></div>`).join('');
+let T=null;
+function takeoff(){
+  T=null;const{a,r}=rwy('ap','rw');let e=!r?'Airport or runway not found. Enter a four-letter ICAO code.':chk([['len','runway length',900,6500],['wt','weight',44000,67800],['wd','wind direction',0,360],['ws','wind',0,60],['oat','OAT',-54,50],['qnh','QNH',940,1060]]);
+  const oh=raw('obh')!=='';if(!e&&oh)e=chk([['obh','obstacle height',1,5000],['obd','obstacle distance',0,30000]]);
+  $('m1').textContent=e;if(e){for(const i of['big','bars','tb','set','rwi','fmc'])$(i).innerHTML='';return}
+  const h=hw(r,'wd','ws'),len=num('len')/F2M,t=num('wt')/1000,pa=a[4]+(1013.25-num('qnh'))*27;
+  $('rwi').innerHTML=info(a,r,h,xw(r,'wd','ws'))+` Slope ${(Math.round(r.s*10)/10+0).toFixed(1)}%.`;
+  const base={k:corr(pa,num('oat')),t,pa,T:num('oat'),hw:h,slope:Math.max(-2,Math.min(1.7,r.s)),wet:$('wet').value=='1',len,ob:oh?{h:num('obh'),d:num('obd')/F2M}:null};
+  const mk=f=>{const c={...base,f},p=perf(c),good=ok(c,len);return{f,c,p,good,fx:good?flex(c,len):null,v:vc(t,f,base.k).map(Math.round),max:limit(c,len,'both')}},R=FL.map(mk);
+  const by=f=>R.find(x=>x.f==f),auto=[11,15,4,24].map(by).find(x=>x.good)||by(11),fv=$('flap').value,lf=sim?Math.round(sim.flap):0,up=fv=='L'&&(lf<4||lf>24),want=fv=='L'?(up?0:lf):+fv;
+  let s=want?by(want):auto;if(!s){s=mk(want);R.push(s);R.sort((x,y)=>x.f-y.f)}
+  const fx=s.fx!=null,m=[];if(up)m.push('Aircraft flaps are not at a takeoff setting. Showing the automatic choice.');if(!s.good){if(s.p.need>len)m.push(`Runway too short: needs ${fmt(s.p.need*F2M)} m.`);if(s.p.grad<2.4)m.push(`Engine-out climb is ${s.p.grad.toFixed(1)}%, and 2.4% is needed.`);if(s.p.clr!==null&&s.p.clr<0&&s.p.need<=len)m.push('Does not clear the obstacle by 35 ft with an engine out.');if(auto.good)m.push(`Flaps ${auto.f} works.`)}
+  if(h<-10)m.push('Tailwind is above the 10 kt limit.');if(fx&&num('qnh')<1006.4)m.push('QNH is below 29.72 inHg: airline rules would not allow flex here.');
+  $('m1').textContent=m.join(' ');
+  $('big').innerHTML=['V1','VR','V2'].map((n,i)=>`<div>${n}<b>${s.v[i]}</b></div>`).join('')+`<div class="fx">Flaps ${s.f}<b>${!s.good?'No takeoff':fx?'T.O. FLX '+s.fx+'°C':'T.O., no flex'}</b></div>`;
+  const q=fx?perf({...s.c,T:s.fx,flex:true}):s.p;
+  const mx=Math.max(len,q.need),P=x=>(x/mx*100).toFixed(1)+'%',gap=len-q.stop;
+  $('bars').innerHTML=`<div class="rw"><div style="width:${P(len)}"><em>${esc(r.n)}</em></div><i style="left:${P(q.x1)}"></i><i style="left:${P(q.xr)}"></i><i style="left:calc(${P(q.cont)} - 3px)"></i><i class="s" style="left:calc(${P(q.stop)} - 4px)"></i>
+  <span class="t" style="right:calc(100% - ${P(q.x1)} - 4px)">V1</span><span class="t" style="left:${P(q.xr)}">VR</span><span class="t" style="${q.cont/mx>.75?'right:0':'left:'+P(q.cont)}">Engine out, 35 ft: ${fmt(q.cont*F2M)} m</span>
+  <span class="u" style="left:0;color:var(--bad)">Stop from V1: ${fmt(q.stop*F2M)} m, ${gap>=0?'margin':'short by'} ${fmt(Math.abs(gap)*F2M)} m</span><span class="u" style="right:0">Runway ${fmt(len*F2M)} m</span></div>`;
+  $('tb').innerHTML=R.map(x=>`<tr data-f="${x.f}" class="${x===s?'on':''}"><td>${x.f}°<td>${x.v.join('<td>')}<td>${!x.good?'–':x.fx==null?'T.O.':x.fx+'°C'}<td class="${x.p.need>len?'no':''}">${fmt(x.p.need*F2M)} m<td class="${x.p.grad<2.4?'no':''}">${x.p.grad.toFixed(1)}%<td>${x.max==null?'–':fmt(Math.min(67800,x.max*1000))}</tr>`).join('');
+  T={s,t,fx,a,r,k:base.k};fmc();
+  $('set').innerHTML=!s.good?'':`<strong>Set:</strong> ${fx?`T.O. FLX ${s.fx} on the TRP, ART OFF`:'T.O. on the TRP, ART AUTO'}. OAT ${num('oat')} in the FMC. Pedestal: flaps ${s.f}, CG from the TAKEOFF page, then trim to green.`}
+function fmc(){const b=sim&&sim.bugs;if(!T||!b||b.some(x=>x==null)||b[0]<80||b[2]>200){$('fmc').textContent='';return}
+  const v=b.map(Math.round),d=T.s.v.map((x,i)=>v[i]-x),f4=T.s.f>6&&d[2]>3&&Math.abs(v[2]-vs(T.t,4)[2])<=1.5;
+  $('fmc').innerHTML=`FMC bugs: <strong>${v[0]} / ${v[1]} / ${v[2]}</strong>${d.every(x=>Math.abs(x)<=1)?'<svg viewBox="0 0 16 16" role="img" aria-label="Match the calculated speeds"><path d="M2 8.5 6 13 14 3.5" fill="none" stroke="var(--match)" stroke-width="3"/></svg>':'. '+(f4?`These are flaps 4 speeds. Set flaps ${T.s.f}, then select them again.`:Math.abs(d[2])<=1?'V1 or VR differs slightly. Use the FMC.':'Different. Check weight and flaps.')}`}
+function landPage(){
+  const{a,r}=rwy('lap','lrw');let e=!r?'Airport or runway not found. Enter a four-letter ICAO code.':chk([['lda','landing distance',900,6500],['lw','weight',44000,67800],['lwd','wind direction',0,360],['lws','wind',0,60]]);
+  const gust=raw('lg')===''?0:num('lg');if(!e&&!(gust>=0&&gust<=80))e='Check the gust.';
+  $('m2').textContent=e;if(e){for(const i of['lc','lb','ga','lri','lmt'])$(i).innerHTML='';return}
+  const t=num('lw')/1000,h=hw(r,'lwd','lws'),wet=$('lwet').value=='1',len=num('lda')/F2M,add=Math.max(5,Math.min(20,Math.round((gust-num('lws'))/2))),m=[];
+  const P=sim&&sim.plan,mt=metarOf(a[0])||'';$('lri').innerHTML=info(a,r,h,xw(r,'lwd','lws'))+(P&&P.dst==a[0]?`<br>Plan: ${esc(P.org)} to ${esc(P.dst)}${P.drw?', runway '+esc(P.drw):''}.${sim.gnd===0?'':' Enter your expected landing weight.'}`:'');
+  $('lmt').textContent=mt;if(mt&&wx(mt).ice)m.push('Snow or freezing rain reported. These distances do not cover it.');
+  const V=[28,40].map((f,i)=>({f,v:Math.round(lerp(VT,t,17+i)),n:landing({t,f,pa:a[4],hw:h,slope:r.s,wet})}));
+  if(t>58.97)m.push('Above the maximum landing weight of 58,967 kg.');if(h<-10)m.push('Tailwind is above the 10 kt limit.');if(sim&&sim.pf=='fail')m.push('Could not fetch a new SimBrief plan. Check SimBrief Hub.');
+  if(V[1].n>len)m.push('Runway too short for dispatch, even with flaps 40.');else if(V[0].n>len)m.push('Use flaps 40: too short for flaps 28.');
+  $('m2').textContent=m.join(' ');
+  $('lc').innerHTML=V.map(x=>`<div>Flaps ${x.f}: Vref ${x.v}<b>${x.v+add} kt</b><small>Approach speed, Vref + ${add}</small></div>`).join('');
+  $('lb').innerHTML=bars(V.map(x=>[`Flaps ${x.f}, ${wet?'wet':'dry'}`,x.n,len]));
+  $('ga').innerHTML=`Go-around: flaps 15, minimum <strong>${Math.round(vs(t,15)[2])} kt</strong>.`}
+// Opens on the card nearest the aircraft weight, or the Takeoff page weight while the aircraft is empty or not connected.
+// + and - step from there until the tab is opened again.
+const inR=t=>t>=44&&t<=67.8,live=()=>sim&&Date.now()-seen<8000&&inR(sim.kg/1000);
+const near=()=>Math.max(44,Math.min(67,Math.round(live()?sim.kg/1000:inR(num('wt')/1000)?num('wt')/1000:57)));
+function speeds(){const t=card??near(),k=t*LB,V=(f,i)=>Math.round(vc(t,f,T?T.k:[3,2])[i]),r=Math.round;
+  $('wv').textContent=t+' t';$('wn').textContent=fmt(k*1000)+' lb'+(t>58.97?', above max landing weight':'');
+  
+  $('cd').innerHTML=[['VR / V2, flaps 11',V(11,1)+' / '+V(11,2)],['VR / V2, flaps 15',V(15,1)+' / '+V(15,2)],['Flaps in, from 11 / 15',r(flapIn(t,11))+' / '+r(flapIn(t,15))],['Slats in',r(slatIn(t))],['Minimum clean',r(clean(t))],['Minimum, slats only',r(minV(t,0)),280],['Minimum, flaps 11',r(minV(t,11)),280],['Minimum, flaps 15',r(minV(t,15)),240],['Minimum, flaps 28',r(minV(t,28)),200],['Vref 28',r(lerp(VT,t,17))],['Vref 40',r(lerp(VT,t,18))],['Go-around, flaps 15',V(15,2)]].map(([n,v,l])=>`<div>${n}<b>${v}</b>${l?`<small>Limit ${l}</small>`:''}</div>`).join('')}
+function proc(){const[tr,ac]=$('nadp').value.split('/').map(Number),t=T?T.t:57,v=T?T.s.v:vc(57,11,[3,2]).map(Math.round),f=T?T.s.f:11,e=T?Math.max(0,T.a[4]):0,lt=Math.max(44,Math.min(67,num('lw')/1000||52)),r=Math.round,alt=x=>fmt(r((x+e)/10)*10)+' ft';
+  const g=raw('lg')!==''?Math.max(5,Math.min(20,r((num('lg')-num('lws'))/2)||5)):5;
+  const row=L=>'<table><tbody>'+L.map(([a,b])=>`<tr><td>${a}<td>${b}</tr>`).join('')+'</tbody></table>';
+  $('ps').innerHTML=`<div><h2>Departure, ${t.toFixed(1)} t, flaps ${f}</h2>${row([['Line up','TAK OFF shows for speed and roll. Trim and flaps set.'],[v[0]+' kt','V1. Hand off the throttles.'],[v[1]+' kt','Rotate at a steady rate. Gear up once climbing.'],[(v[2]+10)+' kt','Initial climb at about V2 + 10. Avoid steep turns while slower.'],[alt(400),'Lateral mode as cleared.'],[alt(tr),'Climb thrust: CL on the TRP.'],[alt(ac),'Lower the nose and accelerate.'],[r(flapIn(t,f))+' kt','Flaps in, only while accelerating.'],[r(slatIn(t))+' kt','Slats in, still accelerating.'],[r(clean(t))+' kt','Minimum clean speed. Continue the climb.']])}</div>
+  <div><h2>Arrival, ${lt.toFixed(1)} t</h2>${row([['Clean',`Not below ${r(clean(lt))} kt.`],['Slats',`Then not below ${r(minV(lt,0))} kt. Limit 280.`],['Flaps 11',`Then not below ${r(minV(lt,11))} kt. Limit 280.`],['Glide slope',`Gear down, flaps 15. Not below ${r(minV(lt,15))} kt. Limit 240.`],['Gear locked','Arm the spoilers and autobrake.'],['Flaps 28',`Limit 200. Approach speed ${r(lerp(VT,lt,17))+g} kt.`],['Flaps 40',`Limit 195. Approach speed ${r(lerp(VT,lt,18))+g} kt.`],['1,000 ft','Landing flaps set, on speed, thrust up from idle. If not, go around.'],['Go-around',`TOGA, flaps 15, positive climb, gear up. Not below ${r(vs(lt,15)[2])} kt.`]])}</div>`}
+// Ground page. Each press goes to md80_efb.lua through a link only this PC can reach.
+let busy={},jetAt=0,sbAt=0,arm='',gerr='',gh='';
+function ground(){const on=sim&&seen&&Date.now()-seen<8000&&beats>1,G=on&&sim.g||null,has=G?G.has.split(' '):[],ok=G&&G.link,S=G&&G.slm;
+  const m=!on?'No sim data. Load the MD-80 in X-Plane.':!G||!ok?'The link to the sim is not available. Check that FlyWithLua NG+ 2.9 or newer is installed.':!G.park?'Available when the aircraft is on the ground and standing still.':gerr;
+  $('m3').textContent=m;
+  const B=(k,n,sub,o={})=>{if(!has.includes(k))return'';const w=busy[k]>Date.now();return`<button data-g="${k}" class="${o.on?'isok':''}" ${!ok||(!G.park&&!o.any)||o.off||w?'disabled':''}>${arm==k?'Tap again to confirm':n}<small class="${o.bad?'bad':''}">${w?'Sent':sub}</small></button>`};
+  const door=(k,n,x)=>{const op=x>.5;return B(k+(op?0:1),n,x==null?'Open or close':x>.99?'Open':x<.01?'Closed':'Partly open or moving',{on:x>.01})};
+  const plug=x=>x==null?['Connect or disconnect',{}]:x?['Connected',{on:1}]:['Not connected',{}];
+  const j=G?G.jet:null;if(j!=1)jetAt=0;const J={0:[G&&G.bcn?'Turn the beacon off first':'None at this stand',{off:1}],1:jetAt&&Date.now()-jetAt>9000?['No response from the jetway',{bad:1}]:['Ready to dock',{}],2:['Docked',{on:1}],'-1':['Moving, or cannot dock here',{off:1}]}[j]||['Dock or undock',{}];
+  const h1=G?B('gpu','Ground power',...plug(G.gpu))+B('air','Ground air',...plug(G.air))+door('fwd','Forward door',G.fwd)+door('aft','Aft door and stairs',G.aft)+door('cargo','Cargo doors',G.cargo)+B('jet','Jetway',...J):'';
+  const h2=G?B('plan','Plan route','BetterPushback planner')+B('push','Start pushback',has.includes('plan')?'Calls the tug':'Straight back'):'';
+  const pc=x=>Math.round(Math.max(0,Math.min(1,x||0))*100),row=(n,x,t)=>`<div class="bar"><span>${n}</span><div class="tr"><i style="width:${pc(x)}%"></i></div><span>${t}</span></div>`;
+  const NM={crew_deplane:'crew leaving',deboarding:'passengers leaving',cleaning:'cleaning',crew_briefing:'crew briefing',catering:'catering',boarding:'boarding',fuel:'refuelling',cargo:'cargo'},step=S?S.now.split(' ').map(x=>NM[x]).filter(Boolean).join(', '):'';
+  const sl=S?row('Passengers',S.pf,S.pt>0?`${S.pd} of ${S.pt}`:'–')+row('Cargo',S.cf,pc(S.cf)+'%')+row('Fuel',S.ff,pc(S.ff)+'%')+(S.busy?`<strong>In progress${step?':':'.'}</strong> ${step}`:S.ready?'Loading finished. The loadsheet is ready.':S.mode==1?'Ready for the turnaround.':S.pt>0?'Ready to load.':sbAt?'SimBrief plan requested. SLM shows its figures here once loading starts.':'Not started.'):'';
+  const h3=S?B('slm_sb','Load SimBrief','Imports your plan',{off:S.busy})+(S.mode==1?B('slm_turn','Start turnaround','Unload, then prepare',{off:S.busy})+B('slm_ron','Night stop','Unload and leave',{off:S.busy}):B('slm_load','Start loading',S.busy?'Running':'Passengers, cargo, fuel',{off:S.busy,on:S.busy}))+B('slm_win','SLM window','Show or hide in the sim',{any:1})+B('slm_reset','Reset','Clears the turnaround'):'';
+  const all=h1+h2+sl+h3;if(all!=gh){gh=all;$('g1').innerHTML=h1;$('g2').innerHTML=h2;$('sl').innerHTML=sl;$('g3').innerHTML=h3}
+  $('g2').previousElementSibling.style.display=h2?'':'none';$('gs').style.display=S?'':'none'}
+async function press(k){gerr='';const fail=t=>{gerr=t;ground();setTimeout(()=>{if(gerr==t){gerr='';ground()}},10000)};
+  if(k=='jet')jetAt=Date.now();if(k=='slm_sb')sbAt=1;
+  if(k=='slm_reset'&&arm!=k){arm=k;ground();setTimeout(()=>{if(arm==k){arm='';ground()}},4000);return}
+  arm='';busy[k]=Date.now()+2500;ground();
+  try{const[p,t]=sim.g.link.split('/');await fetch(`http://127.0.0.1:${p}/${t}/${k}`,{mode:'no-cors',cache:'no-store',signal:AbortSignal.timeout(4000)})}catch{delete busy[k];fail('The sim did not answer. Is X-Plane paused or loading?')}
+  ground();setTimeout(ground,2600)}
+$('gd').onclick=e=>{const b=e.target.closest('[data-g]');if(b&&!b.disabled)press(b.dataset.g)};
+function show(t){if(t=='sp')card=null;tab=t;for(const b of document.querySelectorAll('nav [data-t]'))b.setAttribute('aria-selected',b.dataset.t==t);for(const s of document.querySelectorAll('main>section'))s.classList.toggle('on',s.id==t);calc()}
+function calc(){takeoff();landPage();speeds();proc();ground();if(tab=='dv')divert();save()}
+function theme(){if(day)document.documentElement.dataset.theme=day;$('day').textContent=(document.documentElement.dataset.theme=='light')?'Night':'Day'}
+// Live data: md80_efb.lua rewrites state.js every 2 seconds and the file calls EFB()
+window.EFB=d=>{if(!sim||d.n!==sim.n)seen=Date.now();const of=sim?Math.round(sim.flap):-1;sim=d;if(tab=='sp'&&card==null)speeds();if($('flap').value=='L'&&Math.round(d.flap)!=of){takeoff();proc()}else fmc()};
+// METARs: ask the script for the airports on screen, then use what comes back in state.js
+const metarOf=k=>{const W=sim&&sim.wx,P=sim&&sim.plan;return W&&W[k]!=null?W[k]:P&&P.dst==k?P.metar:null};
+let wxAsk=0,wxFor='';function metars(live){const L=live&&sim.g&&sim.g.link,a=apt($('ap').value),b=apt($('lap').value);
+  const ids=[...new Set([a&&a[0],b&&b[0],...(tab=='dv'?dvIds:[])])].filter(x=>x&&x.length==4),q=ids.join('_').toLowerCase();
+  if(L&&ids.some(x=>!sim.wx||sim.wx[x]==null)&&(q!=wxFor||Date.now()-wxAsk>6000)){wxAsk=Date.now();wxFor=q;const[p,t]=L.split('/');fetch(`http://127.0.0.1:${p}/${t}/wx_${q}`,{mode:'no-cors',cache:'no-store'}).catch(()=>{})}
+  const m=live&&a?metarOf(a[0]):null;$('tmt').textContent=m==null?'':m||`No METAR for ${a[0]}.`}
+// Divert page: the SimBrief alternate, and the nearest airports where the aircraft can land at its present weight
+let dvIds=[],dvh='',dvc=[];const MIL=/air ?base|air force|\bafb\b|army|naval|military|\braf\b|fliegerhorst|\bnas\b/i,RAD=Math.PI/180;
+function gc(a,b,c,d){const x=a*RAD,y=c*RAD,l=(d-b)*RAD,s=Math.sin((y-x)/2)**2+Math.cos(x)*Math.cos(y)*Math.sin(l/2)**2;return{nm:3440.065*2*Math.asin(Math.sqrt(s)),q:(Math.atan2(Math.sin(l)*Math.cos(y),Math.cos(x)*Math.sin(y)-Math.sin(x)*Math.cos(y)*Math.cos(l))/RAD+360)%360}}
+// Best runway for landing: the one with the most headwind among those long enough, otherwise the one with the most margin
+function best(a,t){const m=metarOf(a[0])||'',o=wx(m),k=o.s!=null&&o.d!=null,R=dirs(a).map(r=>{const h=k?o.s*Math.cos((o.d-r.q)*RAD):0,n=landing({t,f:40,pa:a[4],hw:h,slope:r.s,wet:!!o.wet});return{r,h,n,mg:r.ld-n}}),G=R.filter(x=>x.mg>=0&&x.h>=-10);
+  return{m,o,k,ok:G.length>0,...(G.length?G.reduce((x,y)=>k?(y.h>x.h+.5||Math.abs(y.h-x.h)<=.5&&y.mg>x.mg?y:x):(y.mg>x.mg?y:x)):R.reduce((x,y)=>y.mg>x.mg?y:x))}}
+function divert(){const on=sim&&seen&&Date.now()-seen<8000&&beats>1,P=on&&sim.plan,t=on?Math.max(44,Math.min(67.8,sim.kg/1000)):0;
+  $('m4').textContent=!on?'No sim data. Load the MD-80 in X-Plane.':sim.kg>58967?'Above the maximum landing weight of 58,967 kg.':'';if(!on){$('da').innerHTML=$('dn').innerHTML=dvh='';return}
+  const al=P&&P.alt&&apt(P.alt),de=P&&apt(P.dst),wind=x=>x.k&&Math.abs(x.h)<1?'across':x.k?`${Math.round(Math.abs(x.h))} kt ${x.h>=0?'head':'tail'}`:x.m?'variable':'–';let h1='<h2>Flight plan alternate</h2>';
+  if(!al)h1+=`<p class="mut">${P&&P.alt?`${esc(P.alt)} is not in the runway database.`:'No alternate in the SimBrief plan.'}</p>`;
+  else{const x=best(al,t),d=gc(sim.lat,sim.lon,al[2],al[3]),e=de&&gc(de[2],de[3],al[2],al[3]),v=P.via.split(' ').filter(Boolean);
+    h1+=`<div class="ah"><b>${al[0]}</b><span>${esc(al[1])}<small>${Math.round(d.nm)} nm, track ${String(Math.round(d.q)%360).padStart(3,'0')}° true from here${e?`<br>${Math.round(e.nm)} nm from ${de[0]}`:''}</small></span></div>
+    <p>Runway <strong>${esc(x.r.n)}</strong>, ${fmt(x.r.ld*F2M)} m, wind ${wind(x)}. ${x.ok?`Needs ${fmt(x.n*F2M)}&nbsp;m.`:'<span class="bad">Too short or too much tailwind.</span>'}</p><p class="mut mt">${esc(x.m)}</p>
+    <h2>Route from ${esc(P.dst)}</h2><div class="wp">${v.length?v.map(w=>`<span class="${/\d/.test(w)&&w.length<5||w=='DCT'?'aw':''}">${esc(w)}</span>`).join(''):'<span class="aw">DIRECT</span>'}</div>
+    <div class="db"><button data-a="${al[0]}">To Landing page</button></div>`}
+  // Nearest: paved runway long enough at this weight, civil airports with a METAR first
+  const C=[];for(const a of DB){if(Math.abs(a[2]-sim.lat)>7||a[0].length!=4||!/^[A-Z]{4}$/.test(a[0])||MIL.test(a[1]))continue;const d=gc(sim.lat,sim.lon,a[2],a[3]);if(d.nm<400&&(sim.gnd===0||d.nm>5))C.push({a,d})}
+  C.sort((x,y)=>x.d.nm-y.d.nm);const N=C.filter(c=>dirs(c.a).some(r=>r.ld*F2M>=1800&&landing({t,f:40,pa:c.a[4],hw:0,slope:0,wet:true})<=r.ld)).slice(0,14);
+  dvIds=[...(al?[al[0]]:[]),...N.map(c=>c.a[0])];for(const c of N)c.x=best(c.a,t);
+  const S=N.filter(c=>c.x.ok),M=S.filter(c=>c.x.m),L=(M.length>=3?M:S).slice(0,7);
+  const h2='<h2>Nearest suitable airports</h2>'+(L.length?`<table><thead><tr><th>Airport<th>nm<th>Track<th>Rwy<th>Wind<th>Margin</thead><tbody>${L.map(c=>`<tr data-a="${c.a[0]}"><td><strong>${c.a[0]}</strong> <small>${esc(c.a[1].replace(/ (International )?Airport.*/,'').slice(0,17))}</small><td>${Math.round(c.d.nm)}<td>${String(Math.round(c.d.q)%360).padStart(3,'0')}°<td>${esc(c.x.r.n)}<td>${wind(c.x)}<td>${fmt(c.x.mg*F2M)} m</tr>`).join('')}</tbody></table><p class="mut">Flaps 40 at ${fmt(sim.kg)} kg with the dispatch margin. Tap an airport for the Landing page.</p>`:'<p class="mut">None within 400 nm.</p>');
+  if(h1+h2!=dvh){dvh=h1+h2;$('da').innerHTML=h1;$('dn').innerHTML=h2}}
+function toLanding(k){const a=apt(k);if(!a)return;putLanding(a,metarOf(k)||'',best(a,Math.max(44,Math.min(67.8,sim.kg/1000))).r.n);show('ld')}
+$('dv').onclick=e=>{const r=e.target.closest('[data-a]');if(r)toLanding(r.dataset.a)};
+function poll(){const s=document.createElement('script');s.src='state.js?'+Date.now();s.onload=s.onerror=()=>s.remove();document.body.append(s);
+  const live=sim&&seen&&Date.now()-seen<8000&&beats>1;$('sim').textContent=live?`Live: ${fmt(sim.kg)} kg, flaps ${Math.round(sim.flap)}`:sim?'Sim data is old':'No sim data';$('get').disabled=!live;metars(live);if(tab=='gd')ground();if(tab=='dv')divert();const hp=live&&sim.plan&&apt(sim.plan.dst);const pf=live?sim.pf:'';$('ref').style.display=live&&inTab()&&pf!='none'?'':'none';$('ref').disabled=pf=='busy';
+  $('arr').disabled=!hp||pf=='busy';$('arr').textContent=pf=='busy'?'Fetching the latest plan…':hp?`Get ${sim.plan.dst} from SimBrief`:'No SimBrief plan';
+  // After the refresh button: fill in the page once the new plan is here
+  if(want&&live&&sim.ask==want&&pf!='busy'){if(pf=='')arrive();want='';calc()}}
+let want=(location.search.match(/[?&]fetch=(\d+)/)||[])[1]||'';if(want&&want==st.done)want='';
+let beats=0,last=null;const _E=window.EFB;window.EFB=d=>{if(last!==null&&d.n!==last)beats=2;last=d.n;_E(d)};
+function get(){if(!sim)return;let b=null,bd=1e9;for(const a of DB){const x=(a[2]-sim.lat)**2+((a[3]-sim.lon)*Math.cos(sim.lat*Math.PI/180))**2;if(x<bd){bd=x;b=a}}
+  if(b&&bd<.02){const same=$('ap').value==b[0];$('ap').value=b[0];fill('ap','rw','len',0,same?$('rw').value:'');
+    const P=sim.plan,id=P&&[P.org,P.orw,P.dst].join('-'),R0=dirs(b);let pl=P&&P.org==b[0]&&id!=usedPlan&&plannedRwy(R0,P.orw);if(pl){usedPlan=id;$('rw').value=pl.n;pick('ap','rw','len',0)}
+    if(!same&&!pl){const R=R0;let q=R[0];for(const r of R)if(sim.ws*Math.cos((sim.wd-r.q)*Math.PI/180)+r.L/2000>sim.ws*Math.cos((sim.wd-q.q)*Math.PI/180)+q.L/2000)q=r;$('rw').value=q.n;pick('ap','rw','len',0)}}
+  const p=(i,x)=>{if(x!=null&&isFinite(x))$(i).value=Math.round(x)};p('wt',sim.kg);p('oat',sim.oat);p('qnh',sim.qnh);p('wd',(sim.wd%360+360)%360);p('ws',sim.ws);calc()}
+// Arrival from the SimBrief plan (simbrief_hub) and X-Plane's METAR. Weight only in the air, when it is the real one.
+let usedPlan='';
+// Planned runway, allowing for renumbering by one (27 may still be 26 in the database)
+const plannedRwy=(R,n)=>R.find(r=>r.n==n)||R.find(r=>{const d=Math.abs(parseInt(r.n)-parseInt(n));return r.n.replace(/\d/g,'')==String(n).replace(/\d/g,'')&&(d==1||d==35)});
+function wx(m){const o={},w=(' '+m+' ').match(/ (\d{3}|VRB)(\d{2,3})(?:G(\d{2,3}))?(KT|MPS) /),k=w&&w[4]=='MPS'?1.944:1;
+  if(w){const c=w[1]=='VRB';o.d=c?null:+w[1];o.s=c?0:Math.round(w[2]*k);o.g=w[3]?Math.round(w[3]*k):''}
+  const now=m.split(/ (?:TEMPO|BECMG|NOSIG|RMK) ?/)[0];o.wet=/ [-+]?(?:TS|SH|FZ|DR|BL)?(?:RA|DZ|SN|SG|PL|GR|GS)+(?= |$)/.test(now);o.ice=/ [-+]?(?:TS|SH|DR|BL)?(?:RA|DZ)?(?:SN|SG|PL)| [-+]?FZ(?:RA|DZ)/.test(now);return o}
+function arrive(){const P=sim&&sim.plan,a=P&&apt(P.dst);if(a)putLanding(a,P.metar||'',P.drw)}
+function putLanding(a,m,rw){
+  $('lap').value=a[0];const R=dirs(a),o=wx(m);let q=plannedRwy(R,rw);
+  if(o.s!=null){$('lws').value=o.s;$('lwd').value=o.d==null?(q||R[0]).q:o.d;$('lg').value=o.g;$('lwet').value=o.wet?'1':'0'}
+  if(!q){const f=r=>num('lws')*Math.cos((num('lwd')-r.q)*Math.PI/180)+r.ld/2000;q=R.reduce((x,y)=>f(y)>f(x)?y:x)}
+  fill('lap','lrw','lda',1,q.n);if(sim.gnd===0)$('lw').value=Math.round(sim.kg);calc()}
+// Keypad, only inside AviTab Browser
+let kf=null;function pad(el){kf=el;const abc=el.dataset.k=='abc',K=abc?[...'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789']:[...'789456123','-','0','.'];
+  $('kp').className='on'+(abc?' abc':'');$('kp').innerHTML=K.map(k=>`<button data-c="${k}">${k}</button>`).join('')+'<button data-c="del" aria-label="Delete">⌫</button><button data-c="clr" aria-label="Clear">CLR</button><button data-c="ok" class="go">OK</button>'}
+$('kp').addEventListener('mousedown',e=>e.preventDefault());
+$('kp').addEventListener('click',e=>{const c=e.target.dataset.c;if(!c||!kf)return;if(c=='ok'){$('kp').className='';kf.blur();return}
+  kf.value=c=='clr'?'':c=='del'?kf.value.slice(0,-1):(kf.maxLength>0&&kf.value.length>=kf.maxLength?'':kf.value)+c;kf.dispatchEvent(new Event('input',{bubbles:true}))});
+document.addEventListener('focusin',e=>{if((window.avitab_overrides_installed||location.hash=='#pad')&&e.target.dataset&&e.target.dataset.k!==undefined)pad(e.target)});
+// AviTab Browser repeats a key until it sees the release, and stops listening once no text field has focus.
+// So Tab and Enter act on release, and Tab only moves between text fields.
+const inTab=()=>window.avitab_overrides_installed||location.hash=='#pad';
+document.addEventListener('keydown',e=>{if(inTab()&&/^(Tab|Enter)$/.test(e.key))e.preventDefault()},true);
+document.addEventListener('keyup',e=>{if(!inTab()||!/^(Tab|Enter)$/.test(e.key))return;e.preventDefault();const el=document.activeElement;if(!el||!el.dataset||el.dataset.k===undefined)return;
+  if(e.key=='Enter'){$('kp').className='';el.blur();return}
+  const L=[...document.querySelectorAll('section.on [data-k]')],i=L.indexOf(el);L[(i+(e.shiftKey?-1:1)+L.length)%L.length].focus()},true);
+for(const b of document.querySelectorAll('nav [data-t]'))b.onclick=()=>show(b.dataset.t);
+$('day').onclick=()=>{day=document.documentElement.dataset.theme=='light'?'dark':'light';theme();save()};
+$('get').onclick=get;$('arr').onclick=arrive;$('ref').onclick=()=>{save();location.replace(location.pathname+'?fetch='+Date.now()+location.hash)};const step=d=>{card=Math.max(44,Math.min(67,(card??near())+d));speeds()};
+$('wm').onclick=()=>step(-1);$('wp').onclick=()=>step(1);
+$('tb').onclick=e=>{const r=e.target.closest('tr');if(r){$('flap').value=r.dataset.f;calc()}};
+for(const i of IDS)$(i).addEventListener('input',()=>{if(i=='ap')fill('ap','rw','len',0);if(i=='rw')pick('ap','rw','len',0);if(i=='lap')fill('lap','lrw','lda',1);if(i=='lrw')pick('lap','lrw','lda',1);calc()});
+function start(o){const v={...DEF,...st,...(o||{})};usedPlan=v.usedPlan||'';tab=v.tab||tab;day=v.day||day;for(const i of IDS)if(typeof v[i]=='string'&&!/^l?rw$/.test(i))$(i).value=v[i];
+  const L=v.len,D=v.lda;fill('ap','rw','len',0,v.rw);fill('lap','lrw','lda',1,v.lrw);if(L)$('len').value=L;if(D)$('lda').value=D;theme();show(tab)}
+const hot=window.claude?.hot;hot?.snapshot?.(state);start();hot?.ready?.(d=>{if(d&&d.ap)start(d)});
+if(location.protocol=='file:'){poll();setInterval(poll,2000)}else{$('sim').textContent='Example data';$('get').style.display=$('arr').style.display='none'}
+}
+</script></body></html>

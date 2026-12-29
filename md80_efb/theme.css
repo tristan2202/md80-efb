@@ -1,0 +1,21 @@
+@font-face { font-family: "B612"; font-weight: 400; src: url(fonts/b612-latin-400-normal.woff2); }
+@font-face { font-family: "B612"; font-weight: 700; src: url(fonts/b612-latin-700-normal.woff2); }
+
+/* Night */
+:root {
+  --ft: "B612", sans-serif;  --fh: "B612", sans-serif;
+  --bg: #0d1012;   --pan: #1c2226;  --fld: #050607;
+  --ink: #e9edef;  --mut: #a9b3b9;  --line: #3a444b;  --edge: #6b7880;
+  --nav: #1c2226;  --navink: #ffffff;  --navmut: #a9b3b9;
+  --or: #4fd1e0;   --btn: #4fd1e0;  --btnink: #0d1012;
+  --bar: #2f8f5b;  --rwy: #4a5359;  --rwyink: #ffffff;
+  --bad: #ffb000;  --short: #e0433a;
+}
+/* Day */
+:root[data-theme=light] {
+  --bg: #f4f5f5;   --pan: #dfe3e5;  --fld: #ffffff;
+  --ink: #14181a;  --mut: #4d575d;  --line: #b5bec3;
+  --or: #00707f;   --btn: #00707f;  --btnink: #ffffff;  --bad: #a34700;
+}
+.big b { font-size: 42px; }
+.big .fx b { font-size: 22px; }
